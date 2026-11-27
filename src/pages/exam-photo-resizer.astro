@@ -1,0 +1,58 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import SeoContent from '../components/SeoContent.astro';
+import { EXAMS } from '../data/examSpecs';
+
+const title = 'Exam Photo & Signature Resizer 2026 – SSC, IBPS, UPSC, NEET | FixMyImage';
+const description = 'Free photo and signature resizer for Indian exam forms: IBPS, SBI, SSC, RRB, UPSC, NEET and JEE Main. Hits the exact KB limit in your browser. Nothing is uploaded.';
+const faqs = [
+  { q: 'Which exams does this resizer support?', a: `IBPS (PO, Clerk, RRB, SO), SBI, SSC (CGL, CHSL, MTS, GD), RRB (NTPC, ALP, Group D), UPSC, NEET UG and JEE Main. For any other form, use the custom size option or the compress-to-KB tools.` },
+  { q: 'Why does my exam portal say the file is too small?', a: 'Many portals have a minimum size, such as 10 KB or 30 KB. Clean signatures often compress below it. These tools enlarge the image or pad the file so it lands inside the allowed range.' },
+  { q: 'Are my photos and signatures safe?', a: 'Yes. All processing happens in your browser; the files never leave your device.' },
+];
+---
+
+<BaseLayout title={title} description={description} canonical="https://fixmyimage.app/exam-photo-resizer/" faqs={faqs} pageName="Exam Photo Resizer">
+  <Header />
+
+  <main class="flex-grow px-4 pt-10 md:pt-14 pb-12 bg-canvas">
+    <div class="w-full max-w-[960px] mx-auto">
+      <div class="text-center mb-10">
+        <h1 class="text-[30px] sm:text-[40px] font-bold text-ink leading-tight">Exam Photo & Signature Resizer</h1>
+        <p class="text-[16px] sm:text-[18px] text-body mt-2">Pick your exam. Get the exact KB and pixel size the form asks for.</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {EXAMS.map(e => {
+          const files = e.uploads.filter(u => !u.live);
+          return (
+            <a href={`/${e.slug}-photo-resizer/`} class="block bg-canvas-elevated border border-hairline rounded-xl p-5 hover:border-accent transition-colors">
+              <div class="text-[18px] font-bold text-ink">{e.name}</div>
+              <div class="text-[13px] text-mute mb-3">{e.fullName}</div>
+              <ul class="text-[14px] text-body space-y-0.5">
+                {files.map(u => <li>{u.label.replace(/ \(.*\)/, '')}: <span class="text-ink font-medium">{u.minKB}–{u.maxKB} KB</span></li>)}
+              </ul>
+            </a>
+          );
+        })}
+      </div>
+      <p class="text-[14px] text-body text-center mt-8">
+        Exam not listed? Use <a href="/compress-image-to-20kb/" class="text-accent hover:underline">compress to 20KB</a>,
+        <a href="/compress-image-to-50kb/" class="text-accent hover:underline">50KB</a> or
+        <a href="/resize-image-in-cm/" class="text-accent hover:underline">resize in cm</a>.
+      </p>
+    </div>
+  </main>
+
+  <SeoContent
+    heading="Why exam portals reject photos"
+    paragraphs={[
+      'Indian recruitment and entrance portals check three things automatically: file format (almost always JPG), file size in KB (a minimum and a maximum), and sometimes pixel dimensions. A phone photo is usually several megabytes, far over the limit, while a cropped signature can fall below the minimum. Either one blocks your application.',
+      'Each resizer here is preset to the published limits for its exam and tunes JPEG quality until the file sits inside the range. Specs were last checked on 27 November 2026. Always compare with the official notification for your cycle.',
+    ]}
+    faqs={faqs}
+  />
+
+  <Footer />
+</BaseLayout>

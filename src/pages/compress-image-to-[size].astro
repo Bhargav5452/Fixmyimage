@@ -41,7 +41,18 @@ const ALL_SIZES = [
   { size: '1mb', label: 'Compress to 1MB', href: '/compress-image-to-1mb/' },
 ];
 
-const relatedLinks = ALL_SIZES.filter(s => s.size !== target.size);
+const EXAM_LINKS = [
+  { size: 'exam', label: 'Exam photo & signature resizer', href: '/exam-photo-resizer/' },
+  { size: 'ibps', label: 'IBPS / SBI photo resizer', href: '/ibps-photo-resizer/' },
+  { size: 'ssc', label: 'SSC signature resizer', href: '/ssc-photo-resizer/' },
+  { size: 'upsc', label: 'UPSC photo resizer', href: '/upsc-photo-resizer/' },
+  { size: 'neet', label: 'NEET photo resizer', href: '/neet-photo-resizer/' },
+];
+const isFormSize = ['10kb', '20kb', '30kb', '40kb', '50kb', '100kb', '200kb'].includes(target.size);
+const relatedLinks = [
+  ...(isFormSize ? EXAM_LINKS : []),
+  ...ALL_SIZES.filter(s => s.size !== target.size),
+];
 
 interface SizeContent {
   title: string;
@@ -175,6 +186,17 @@ const currentData = SIZE_DATA[target.size] || {
   <main class="flex-grow flex flex-col items-center justify-start px-4 pt-8 md:pt-12 pb-12 md:pb-16 bg-canvas min-h-[calc(100vh-72px)]">
     <div class="w-full max-w-[960px] mx-auto">
       <UploadDropzone h1={currentData.h1} subtitle={currentData.subtitle} presetValue={target.value} presetUnit={target.unit} />
+      {isFormSize && (
+        <p class="text-center text-[14px] text-body mt-4">
+          Filling an exam form? Get the exact size for
+          <a href="/ibps-photo-resizer/" class="text-accent hover:underline">IBPS/SBI</a>,
+          <a href="/ssc-photo-resizer/" class="text-accent hover:underline">SSC</a>,
+          <a href="/rrb-photo-resizer/" class="text-accent hover:underline">RRB</a>,
+          <a href="/upsc-photo-resizer/" class="text-accent hover:underline">UPSC</a>,
+          <a href="/neet-photo-resizer/" class="text-accent hover:underline">NEET</a> or
+          <a href="/jee-main-photo-resizer/" class="text-accent hover:underline">JEE Main</a>.
+        </p>
+      )}
     </div>
   </main>
 

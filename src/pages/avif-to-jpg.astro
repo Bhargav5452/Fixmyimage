@@ -6,8 +6,8 @@ import ConvertDropzone from '../components/ConvertDropzone.astro';
 import SeoContent from '../components/SeoContent.astro';
 import { getFaqsForRoute } from '../data/curatedFaqs';
 
-const title = "AVIF to JPG Converter – Free, No Upload | FixMyImage";
-const desc = "Convert AVIF to JPG free in your browser. Nothing is uploaded and no sign-up is needed. Transparent areas are filled with white.";
+const title = "AVIF to JPG Converter – Convert AVIF to JPEG Free, No Upload | FixMyImage";
+const desc = "Convert AVIF to JPG (JPEG) free in your browser, one file or many at once. Works on Windows, Mac, iPhone and Android. Nothing is uploaded, no sign-up.";
 const canonicalUrl = "https://fixmyimage.app/avif-to-jpg/";
 
 const answerBlock = "AVIF is a modern image format with strong compression, but many photo viewers, older operating systems and upload forms cannot open it. To convert an AVIF file to JPG, add the file to FixMyImage, choose JPG as the output and download the result. The conversion runs in your browser, so the image is never uploaded. JPG cannot store transparency, so any transparent areas are filled with white. If you need to keep transparency, convert to PNG instead. The JPG will usually be larger than the original AVIF, because AVIF compresses more efficiently, although the picture looks the same on screen. If a file fails to convert, the browser could not decode it, which can happen with damaged files or less common AVIF features. FixMyImage is free and needs no sign-up.";
@@ -17,6 +17,18 @@ const faqs = [
   {
     q: "Will the JPG be bigger than my AVIF file?",
     a: "Usually, yes. AVIF compresses more efficiently than JPG, so the same picture takes more space as a JPG even though it looks the same on screen."
+  },
+  {
+    q: "How do I convert AVIF to JPG on Windows?",
+    a: "Open this page in Chrome or Edge, drop the AVIF file in, and download the JPG. You don't need to install Paint plug-ins or the AV1 extension from the Microsoft Store."
+  },
+  {
+    q: "How do I convert AVIF to JPG on iPhone or Android?",
+    a: "Open this page in your phone browser, tap to choose the AVIF from Files or Photos, and save the converted JPG. It works the same as on a computer."
+  },
+  {
+    q: "Why do I keep getting AVIF files when I save images?",
+    a: "Many websites and image search results now serve pictures as AVIF to save bandwidth, so 'Save image as' gives you an .avif file. Convert it to JPG when an app, form or older device won't open it."
   },
   {
     q: "Can I convert an animated AVIF?",
@@ -51,6 +63,7 @@ const relatedLinks = [
     heading="Convert Modern AVIF to Universally Compatible JPG"
     paragraphs={[
       "AVIF delivers incredible compression for modern websites, but opening `.avif` files in standard photo viewers, older operating systems, or sharing them on social platforms often fails. Converting AVIF to JPG solves this compatibility hurdle instantly. For transparency support, you might prefer converting <a href='/avif-to-png/' class='text-accent hover:underline'>AVIF to PNG</a> instead.",
+      "<strong>How to convert AVIF to JPG:</strong> 1) Click or drop your .avif files above. 2) Keep JPG selected as the output format. 3) Download each JPG, or all of them as a ZIP. It works the same on Windows, Mac, iPhone and Android, with nothing to install.",
       "FixMyImage's <a href='/convert-image/' class='text-accent hover:underline'>image converter</a> transforms AVIF images into standard JPEG files right inside your browser. No files are uploaded to remote servers, giving you fast batch conversions with total privacy. This works similarly to our popular <a href='/webp-to-jpg/' class='text-accent hover:underline'>WebP to JPG</a> conversion tool for other next-gen web formats."
     ]}
     faqs={faqs}

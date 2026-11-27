@@ -1,0 +1,84 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import SeoContent from '../components/SeoContent.astro';
+import ExamPhotoTool from '../components/ExamPhotoTool.astro';
+import { EXAMS, type ExamSpec } from '../data/examSpecs';
+
+export function getStaticPaths() {
+  return EXAMS.map(exam => ({ params: { exam: exam.slug }, props: { exam } }));
+}
+
+const { exam } = Astro.props as { exam: ExamSpec };
+const year = 2026;
+const files = exam.uploads.filter(u => !u.live);
+const hasPhoto = files.some(u => u.id === 'photo' && !u.label.includes('only if'));
+const primary = files[0];
+const what = hasPhoto ? 'Photo & Signature' : 'Signature';
+
+const title = `${exam.name} ${what} Resizer ${year} – ${primary.minKB}-${primary.maxKB} KB | FixMyImage`;
+const description = `Resize your ${exam.name} ${hasPhoto ? 'photo and signature' : 'signature'} to the official size in seconds: ${files
+  .map(u => `${u.label.replace(/ \(.*\)/, '').toLowerCase()} ${u.minKB}–${u.maxKB} KB`)
+  .join(', ')}. Free, works on phone, nothing is uploaded.`;
+const canonical = `https://fixmyimage.app/${exam.slug}-photo-resizer/`;
+
+const answerBlock = `To prepare your ${exam.fullName} uploads, pick the upload type above, choose your image and download the JPG. ` +
+  files.map(u => `The ${u.label.replace(/ \(.*\)/, '').toLowerCase()} must be ${u.minKB}–${u.maxKB} KB (${u.dimsNote}).`).join(' ') +
+  ` FixMyImage resizes the image and adjusts quality until the file lands inside the limit, entirely in your browser, so your documents are never uploaded.`;
+
+const sections = [
+  {
+    title: `${exam.name} upload requirements`,
+    paragraphs: [
+      `<table class="w-full text-left border-collapse"><thead><tr><th class="py-2 pr-4 border-b border-hairline">Document</th><th class="py-2 pr-4 border-b border-hairline">File size</th><th class="py-2 border-b border-hairline">Dimensions</th></tr></thead><tbody>` +
+        files.map(u => `<tr><td class="py-2 pr-4 border-b border-hairline">${u.label}</td><td class="py-2 pr-4 border-b border-hairline">${u.minKB}–${u.maxKB} KB, JPG</td><td class="py-2 border-b border-hairline">${u.dimsNote}</td></tr>`).join('') +
+        `</tbody></table>`,
+      `Applies to: ${exam.covers}. Conducted by the ${exam.body}.`,
+      ...exam.notes,
+      `<em>Specs last checked 27 November 2026. Notifications change between cycles, so always compare with the official notice for your exam before you submit. You can edit the KB and pixel values in the tool if your notice says something different.</em>`,
+    ],
+  },
+  {
+    title: `How to resize your ${exam.name} ${hasPhoto ? 'photo and signature' : 'signature'}`,
+    paragraphs: [
+      `<ol class="list-decimal pl-5 space-y-1"><li>Select the upload type (${files.map(u => u.label.replace(/ \(.*\)/, '')).join(', ')}).</li><li>Tap <strong>Choose your image</strong> and pick a photo or scan from your phone or computer.</li><li>Check the preview and the green “Ready” message showing the final KB size.</li><li>Download the JPG and upload it to the ${exam.name} portal.</li></ol>`,
+      `For signatures, sign with a black pen on plain white paper, photograph it in daylight, and let the tool crop and fit it. For photos, use a recent colour photo against a plain light background.`,
+    ],
+  },
+];
+
+const relatedLinks = [
+  { label: 'All exam photo resizers', href: '/exam-photo-resizer/' },
+  ...EXAMS.filter(e => e.slug !== exam.slug).map(e => ({ label: `${e.name} photo resizer`, href: `/${e.slug}-photo-resizer/` })),
+  { label: 'Compress image to 20KB', href: '/compress-image-to-20kb/' },
+  { label: 'Compress image to 50KB', href: '/compress-image-to-50kb/' },
+  { label: 'Resize image in cm', href: '/resize-image-in-cm/' },
+];
+---
+
+<BaseLayout title={title} description={description} canonical={canonical} faqs={exam.faqs} pageName={`${exam.name} Photo Resizer`}>
+  <Header />
+
+  <main class="flex-grow flex flex-col items-center justify-start px-4 pt-8 md:pt-12 pb-12 md:pb-16 bg-canvas">
+    <div class="w-full max-w-[960px] mx-auto">
+      <ExamPhotoTool
+        examName={exam.name}
+        examSlug={exam.slug}
+        uploads={exam.uploads}
+        h1={`${exam.name} ${what} Resizer`}
+        subtitle={`Get the exact KB size for ${exam.fullName}. Free, private, works on your phone.`}
+      />
+    </div>
+  </main>
+
+  <SeoContent
+    answerBlock={answerBlock}
+    sections={sections}
+    faqs={exam.faqs}
+    relatedHeading="Other exam & image tools"
+    relatedLinks={relatedLinks}
+  />
+
+  <Footer />
+</BaseLayout>

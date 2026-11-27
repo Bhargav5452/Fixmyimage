@@ -1,0 +1,279 @@
+---
+/**
+ * ExamPhotoTool.astro
+ * Resize a photo / signature / thumb / declaration to an exam's pixel size
+ * and squeeze it into a min–max KB window. 100% in-browser.
+ */
+import type { UploadSpec } from '../data/examSpecs';
+
+interface Props {
+  examName: string;
+  examSlug: string;
+  uploads: UploadSpec[];
+  h1: string;
+  subtitle: string;
+}
+
+const { examName, examSlug, uploads, h1, subtitle } = Astro.props;
+const fileUploads = uploads.filter(u => !u.live);
+---
+
+<section id="exam-tool" class="w-full" data-exam={examSlug} data-specs={JSON.stringify(fileUploads)}>
+  <div class="text-center mb-8">
+    <h1 class="text-[30px] sm:text-[40px] font-bold text-ink leading-tight">{h1}</h1>
+    <p class="text-[16px] sm:text-[18px] text-body mt-2">{subtitle}</p>
+  </div>
+
+  <div class="bg-canvas-elevated border border-hairline rounded-2xl p-4 sm:p-6 shadow-sm">
+    <!-- Upload type tabs -->
+    <div class="flex flex-wrap gap-2 mb-5" role="tablist" aria-label={`${examName} upload type`}>
+      {fileUploads.map((u, i) => (
+        <button type="button" role="tab" class="et-tab" data-idx={i} aria-selected={i === 0 ? 'true' : 'false'}>
+          {u.label}
+        </button>
+      ))}
+    </div>
+
+    <p id="et-spec" class="text-[14px] text-body mb-4"></p>
+
+    <!-- Settings -->
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-5">
+      <label class="et-field"><span>Width (px)</span><input id="et-w" type="number" min="20" max="4000" inputmode="numeric" /></label>
+      <label class="et-field"><span>Height (px)</span><input id="et-h" type="number" min="20" max="4000" inputmode="numeric" /></label>
+      <label class="et-field"><span>Min KB</span><input id="et-min" type="number" min="1" max="5000" inputmode="numeric" /></label>
+      <label class="et-field"><span>Max KB</span><input id="et-max" type="number" min="2" max="5000" inputmode="numeric" /></label>
+      <label class="et-field col-span-2 sm:col-span-1"><span>Fit</span>
+        <select id="et-fit">
+          <option value="cover">Crop to fill</option>
+          <option value="contain">Fit (white border)</option>
+        </select>
+      </label>
+    </div>
+
+    <!-- Drop zone -->
+    <label id="et-drop" class="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-hairline rounded-xl py-10 px-4 cursor-pointer hover:border-accent transition-colors text-center">
+      <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-accent" aria-hidden="true"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></svg>
+      <span class="text-[16px] font-semibold text-ink">Choose your image</span>
+      <span class="text-[13px] text-mute">JPG, PNG, WebP or a phone photo · stays on your device</span>
+      <input id="et-file" type="file" accept="image/*" class="sr-only" />
+    </label>
+
+    <!-- Result -->
+    <div id="et-result" class="hidden mt-6 flex flex-col sm:flex-row gap-6 items-center sm:items-start">
+      <div class="et-preview-wrap"><img id="et-preview" alt="Resized image preview" /></div>
+      <div class="flex-1 w-full">
+        <div id="et-status" class="text-[15px] font-semibold mb-2"></div>
+        <dl class="grid grid-cols-2 gap-x-4 gap-y-1 text-[14px] text-body mb-4">
+          <dt>File size</dt><dd id="et-size" class="text-ink font-medium"></dd>
+          <dt>Dimensions</dt><dd id="et-dims" class="text-ink font-medium"></dd>
+          <dt>Format</dt><dd class="text-ink font-medium">JPG</dd>
+        </dl>
+        <div class="flex flex-wrap gap-3">
+          <a id="et-download" class="et-btn-primary" download>Download JPG</a>
+          <button id="et-again" type="button" class="et-btn-secondary">Use another image</button>
+        </div>
+        <p id="et-note" class="text-[13px] text-mute mt-3"></p>
+      </div>
+    </div>
+    <p id="et-error" class="hidden mt-4 text-[14px] text-red-600"></p>
+  </div>
+</section>
+
+<style>
+  .et-tab {
+    padding: 0.45rem 0.9rem; font-size: 14px; font-weight: 500; border-radius: 9999px;
+    border: 1px solid var(--color-hairline); color: var(--color-body); background: transparent;
+    transition: all .15s;
+  }
+  .et-tab:hover { color: var(--color-ink); border-color: var(--color-ink); }
+  .et-tab[aria-selected="true"] { background: var(--color-ink); color: var(--color-canvas-elevated); border-color: var(--color-ink); }
+  .et-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--color-body); }
+  .et-field input, .et-field select {
+    font-size: 15px; font-weight: 500; color: var(--color-ink); background: var(--color-canvas);
+    border: 1px solid var(--color-hairline); border-radius: 8px; padding: 0.5rem 0.6rem; width: 100%;
+  }
+  .et-field input:focus, .et-field select:focus { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+  .et-preview-wrap {
+    flex-shrink: 0; max-width: 260px; padding: 8px; border: 1px solid var(--color-hairline); border-radius: 12px;
+    background: repeating-conic-gradient(#f3f3f3 0% 25%, #fff 0% 50%) 50% / 16px 16px;
+  }
+  .et-preview-wrap img { display: block; max-width: 100%; max-height: 300px; }
+  .et-btn-primary {
+    display: inline-flex; align-items: center; padding: 0.65rem 1.2rem; border-radius: 10px; font-weight: 600; font-size: 15px;
+    background: var(--color-accent); color: #fff; cursor: pointer;
+  }
+  .et-btn-primary:hover { filter: brightness(1.08); }
+  .et-btn-secondary {
+    display: inline-flex; align-items: center; padding: 0.65rem 1.2rem; border-radius: 10px; font-weight: 500; font-size: 15px;
+    border: 1px solid var(--color-hairline); color: var(--color-ink); background: transparent;
+  }
+  #et-drop.dragging { border-color: var(--color-accent); background: var(--color-hairline-soft); }
+</style>
+
+<script>
+  interface Spec { id: string; label: string; minKB: number; maxKB: number; width: number; height: number; dimsNote: string; flexDims?: boolean; tip?: string; }
+
+  const root = document.getElementById('exam-tool') as HTMLElement;
+  const specs: Spec[] = JSON.parse(root.dataset.specs || '[]');
+  const exam = root.dataset.exam || 'exam';
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+  const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('.et-tab'));
+  const wIn = $<HTMLInputElement>('et-w'), hIn = $<HTMLInputElement>('et-h');
+  const minIn = $<HTMLInputElement>('et-min'), maxIn = $<HTMLInputElement>('et-max');
+  const fitSel = $<HTMLSelectElement>('et-fit');
+  const fileIn = $<HTMLInputElement>('et-file'), drop = $<HTMLLabelElement>('et-drop');
+  const result = $('et-result'), errEl = $('et-error');
+  let current = 0;
+  let lastFile: File | null = null;
+  let lastUrl = '';
+
+  // Byte budgets that satisfy both 1 KB = 1000 B and 1 KB = 1024 B portals.
+  const maxBytes = (kb: number) => Math.floor(kb * 1000 * 0.98);
+  const minBytes = (kb: number) => Math.ceil(kb * 1024 * 1.02);
+
+  function selectTab(i: number) {
+    current = i;
+    tabs.forEach((t, j) => t.setAttribute('aria-selected', j === i ? 'true' : 'false'));
+    const s = specs[i];
+    wIn.value = String(s.width); hIn.value = String(s.height);
+    minIn.value = String(s.minKB); maxIn.value = String(s.maxKB);
+    fitSel.value = ['signature', 'declaration', 'thumb'].includes(s.id) ? 'contain' : 'cover';
+    $('et-spec').innerHTML = `<strong class="text-ink">${s.label}:</strong> ${s.minKB}–${s.maxKB} KB · ${s.dimsNote} · JPG` + (s.tip ? `<br><span class="text-mute">${s.tip}</span>` : '');
+    if (lastFile) run(lastFile);
+  }
+  tabs.forEach((t, i) => t.addEventListener('click', () => selectTab(i)));
+  [wIn, hIn, minIn, maxIn, fitSel].forEach(el => el.addEventListener('change', () => lastFile && run(lastFile)));
+
+  async function loadBitmap(file: File): Promise<ImageBitmap | HTMLImageElement> {
+    try { return await createImageBitmap(file, { imageOrientation: 'from-image' } as ImageBitmapOptions); }
+    catch {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error('decode')); img.src = url; });
+      return img;
+    }
+  }
+
+  function draw(src: ImageBitmap | HTMLImageElement, w: number, h: number, fit: string): HTMLCanvasElement {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const ctx = c.getContext('2d')!;
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    const sw = src.width, sh = src.height;
+    const scale = fit === 'cover' ? Math.max(w / sw, h / sh) : Math.min(w / sw, h / sh);
+    const dw = sw * scale, dh = sh * scale;
+    ctx.drawImage(src, (w - dw) / 2, (h - dh) / 2, dw, dh);
+    return c;
+  }
+
+  const encode = (c: HTMLCanvasElement, q: number) =>
+    new Promise<Blob>((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('encode')), 'image/jpeg', q));
+
+  // Highest quality whose size <= maxB. Returns null if even q=0.05 is too big.
+  async function bestUnder(c: HTMLCanvasElement, maxB: number): Promise<Blob | null> {
+    const top = await encode(c, 0.95);
+    if (top.size <= maxB) return top;
+    let lo = 0.05, hi = 0.95, best: Blob | null = null;
+    const floor = await encode(c, lo);
+    if (floor.size > maxB) return null;
+    best = floor;
+    for (let k = 0; k < 8; k++) {
+      const mid = (lo + hi) / 2;
+      const b = await encode(c, mid);
+      if (b.size <= maxB) { best = b; lo = mid; } else { hi = mid; }
+    }
+    return best;
+  }
+
+  // Insert JPEG COM segments right after SOI so the file reaches minB.
+  async function padJpeg(blob: Blob, minB: number): Promise<Blob> {
+    const need = minB - blob.size;
+    if (need <= 0) return blob;
+    const buf = new Uint8Array(await blob.arrayBuffer());
+    const parts: Uint8Array[] = [buf.slice(0, 2)];
+    let remaining = need;
+    while (remaining > 0) {
+      const payload = Math.min(65533, Math.max(1, remaining - 4));
+      const seg = new Uint8Array(payload + 4);
+      seg[0] = 0xff; seg[1] = 0xfe;
+      seg[2] = ((payload + 2) >> 8) & 0xff; seg[3] = (payload + 2) & 0xff;
+      seg.fill(0x20, 4);
+      parts.push(seg);
+      remaining -= seg.length;
+    }
+    parts.push(buf.slice(2));
+    return new Blob(parts, { type: 'image/jpeg' });
+  }
+
+  async function run(file: File) {
+    lastFile = file;
+    errEl.classList.add('hidden');
+    const s = specs[current];
+    let w = Math.max(20, parseInt(wIn.value) || s.width);
+    let h = Math.max(20, parseInt(hIn.value) || s.height);
+    const minKB = Math.max(0, parseFloat(minIn.value) || 0);
+    const maxKB = Math.max(minKB + 1, parseFloat(maxIn.value) || s.maxKB);
+    const minB = minBytes(minKB), maxB = maxBytes(maxKB);
+    const fit = fitSel.value;
+    $('et-status').textContent = 'Working…';
+
+    let src: ImageBitmap | HTMLImageElement;
+    try { src = await loadBitmap(file); }
+    catch { return fail('Could not read this image. Try a JPG or PNG (iPhone HEIC photos: share as "Most Compatible").'); }
+
+    let note = '';
+    let blob: Blob | null = null;
+    const baseW = w, baseH = h;
+
+    // Too big even at low quality → shrink (only if the size is flexible).
+    for (let i = 0; i < 12; i++) {
+      blob = await bestUnder(draw(src, w, h, fit), maxB);
+      if (blob) break;
+      if (!s.flexDims) break;
+      w = Math.round(w * 0.85); h = Math.round(h * 0.85);
+    }
+    if (!blob) return fail(`Could not get under ${maxKB} KB at ${baseW}×${baseH}. Try a simpler image or lower the pixel size.`);
+
+    if (w !== baseW) note = `Reduced to ${w}×${h} px to get under ${maxKB} KB.`;
+
+    // Too small even at top quality → keep the exact pixel size and pad the file.
+    if (blob.size < minB) {
+      blob = await padJpeg(blob, minB);
+      note = (note ? note + ' ' : '') + `Your image compressed below ${minKB} KB, so the file was padded to meet the minimum. The picture and pixel size are unchanged.`;
+    }
+
+    if (lastUrl) URL.revokeObjectURL(lastUrl);
+    lastUrl = URL.createObjectURL(blob);
+    ($('et-preview') as HTMLImageElement).src = lastUrl;
+    const dl = $<HTMLAnchorElement>('et-download');
+    dl.href = lastUrl; dl.download = `${exam}-${s.id}.jpg`;
+    const kb = blob.size / 1024;
+    $('et-size').textContent = `${kb.toFixed(1)} KB`;
+    $('et-dims').textContent = `${w} × ${h} px`;
+    const ok = blob.size >= minKB * 1024 && blob.size <= maxKB * 1000;
+    const status = $('et-status');
+    status.textContent = ok ? `✓ Ready: within ${minKB}–${maxKB} KB` : `⚠ ${kb.toFixed(1)} KB is outside ${minKB}–${maxKB} KB`;
+    status.className = 'text-[15px] font-semibold mb-2 ' + (ok ? 'text-green-600' : 'text-red-600');
+    $('et-note').textContent = note;
+    result.classList.remove('hidden');
+    drop.classList.add('hidden');
+    try { (window as any).gtag?.('event', 'exam_resize', { exam, upload: s.id }); } catch {}
+  }
+
+  function fail(msg: string) {
+    errEl.textContent = msg; errEl.classList.remove('hidden');
+    $('et-status').textContent = '';
+  }
+
+  fileIn.addEventListener('change', () => { const f = fileIn.files?.[0]; if (f) run(f); });
+  $('et-again').addEventListener('click', () => {
+    result.classList.add('hidden'); drop.classList.remove('hidden'); fileIn.value = ''; lastFile = null; fileIn.click();
+  });
+  ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('dragging'); }));
+  ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('dragging'); }));
+  drop.addEventListener('drop', e => { const f = (e as DragEvent).dataTransfer?.files?.[0]; if (f) run(f); });
+
+  selectTab(0);
+</script>
